@@ -1,0 +1,82 @@
+name: Render Film Lentera Sebelum Subuh
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - chunk: 1
+            start: 1
+            end: 115
+          - chunk: 2
+            start: 116
+            end: 230
+          - chunk: 3
+            start: 231
+            end: 345
+          - chunk: 4
+            start: 346
+            end: 460
+          - chunk: 5
+            start: 461
+            end: 575
+          - chunk: 6
+            start: 576
+            end: 690
+          - chunk: 7
+            start: 691
+            end: 805
+          - chunk: 8
+            start: 806
+            end: 920
+          - chunk: 9
+            start: 921
+            end: 1035
+          - chunk: 10
+            start: 1036
+            end: 1150
+          - chunk: 11
+            start: 1151
+            end: 1265
+          - chunk: 12
+            start: 1266
+            end: 1380
+          - chunk: 13
+            start: 1381
+            end: 1495
+          - chunk: 14
+            start: 1496
+            end: 1610
+          - chunk: 15
+            start: 1611
+            end: 1725
+          - chunk: 16
+            start: 1726
+            end: 1830
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender 4.5.0
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgl1 libegl1 libxkbcommon0 libx11-6 libxi6 libxrender1 libxrandr2 libxcursor1 libxfixes3 libxinerama1 > /dev/null
+          wget -q https://download.blender.org/release/Blender4.5/blender-4.5.0-linux-x64.tar.xz
+          tar -xf blender-4.5.0-linux-x64.tar.xz
+      - name: Render chunk ${{ matrix.chunk }} (frame ${{ matrix.start }}-${{ matrix.end }})
+        env:
+          MG_MODE: FULL
+          MG_SAMPLES: "16"
+          MG_FRAME_START: ${{ matrix.start }}
+          MG_FRAME_END: ${{ matrix.end }}
+        run: ./blender-4.5.0-linux-x64/blender -b --python scene_film.py
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.chunk }}
+          path: hasil/frames/
+          retention-days: 7
